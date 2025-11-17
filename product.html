@@ -1,0 +1,51 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>تفاصيل المنتج</title>
+  <style>
+    body{font-family:system-ui,Arial;margin:18px}
+    img{max-width:100%;height:320px;object-fit:cover;border-radius:6px}
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <a href="index.html">⟵ الرجوع لقائمة المنتجات</a>
+  <div id="content"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDXJiwKMks4b5PpkXsWvLDolfdSUjlEe4o",
+      authDomain: "yahia-39edc.firebaseapp.com",
+      projectId: "yahia-39edc",
+      storageBucket: "yahia-39edc.firebasestorage.app",
+      messagingSenderId: "872311807764",
+      appId: "1:872311807764:web:aefefe718adf0ee167ec01"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const params = new URLSearchParams(location.search);
+    const id = params.get('id');
+    const content = document.getElementById('content');
+
+    if(!id){ content.innerHTML='<p>خطأ: لم يتم تزويد معرّف المنتج.</p>'; }
+    else{
+      db.collection('products').doc(id).get().then(doc=>{
+        if(!doc.exists){ content.innerHTML='<p>المنتج غير موجود.</p>'; return; }
+        const p = doc.data();
+        content.innerHTML = `
+          <h1>${p.title}</h1>
+          <img src="${p.image||''}">
+          <p class="price">${p.price==null?'غير محدد':p.price+' JD'}</p>
+          <p><strong>التصنيف:</strong> ${p.category||'عام'}</p>
+          <p><strong>الكمية المتوفرة:</strong> ${p.stock==null?'غير محدد':p.stock}</p>
+          <p>${p.description||''}</p>
+        `;
+      }).catch(e=>content.innerHTML='<p>حصل خطأ.</p>');
+    }
+  </script>
+</body>
+</html>

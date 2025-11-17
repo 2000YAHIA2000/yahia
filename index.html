@@ -1,0 +1,70 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>متجر بسيط - عرض المنتجات</title>
+  <style>
+    body{font-family:system-ui,Arial;margin:18px}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+    .card{border:1px solid #ddd;padding:12px;border-radius:8px}
+    img{max-width:100%;height:160px;object-fit:cover;border-radius:6px}
+    .price{font-weight:700;margin-top:8px}
+  </style>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.22.2/firebase-firestore-compat.js"></script>
+</head>
+<body>
+  <h1>قائمة المنتجات</h1>
+  <div id="categoryFilter"></div>
+  <div id="grid" class="grid"></div>
+
+  <script>
+    const firebaseConfig = {
+      apiKey: "AIzaSyDXJiwKMks4b5PpkXsWvLDolfdSUjlEe4o",
+      authDomain: "yahia-39edc.firebaseapp.com",
+      projectId: "yahia-39edc",
+      storageBucket: "yahia-39edc.firebasestorage.app",
+      messagingSenderId: "872311807764",
+      appId: "1:872311807764:web:aefefe718adf0ee167ec01"
+    };
+    firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    const grid = document.getElementById('grid');
+    const categoryFilter = document.getElementById('categoryFilter');
+
+    async function load(){
+      const snapshot = await db.collection('products').orderBy('createdAt','desc').get();
+      const cats = new Set();
+      grid.innerHTML = '';
+      snapshot.forEach(doc=>{
+        const p = doc.data(); p.id = doc.id; cats.add(p.category||'عام'); addCard(p);
+      });
+      categoryFilter.innerHTML = '<label>التصنيف: </label>' + Array.from(cats).map(c=>`<button onclick="filterCat('${c}')">${c}</button>`).join(' ') + ` <button onclick="filterCat('')">الكل</button>`;
+    }
+
+    function addCard(p){
+      const div = document.createElement('div');
+      div.className='card';
+      div.innerHTML = `
+        <img src="${p.image||''}">
+        <h3>${p.title}</h3>
+        <div class="price">${p.price==null?'غير محدد':p.price+' JD'}</div>
+        <p>${(p.description||'').slice(0,120)}${(p.description||'').length>120?'...':''}</p>
+        <a href="product.html?id=${p.id}">عرض التفاصيل</a>
+      `;
+      div.dataset.category = p.category||'';
+      grid.appendChild(div);
+    }
+
+    function filterCat(cat){
+      Array.from(grid.children).forEach(card=>{
+        card.style.display = (!cat || card.dataset.category===cat)?'block':'none';
+      });
+    }
+
+    load();
+  </script>
+</body>
+</html>
